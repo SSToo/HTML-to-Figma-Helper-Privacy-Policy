@@ -20,44 +20,134 @@
       border-bottom: 2px solid #eee;
       padding-bottom: 10px;
     }
+    h2 {
+      margin-top: 34px;
+      font-size: 1.15rem;
+    }
     p {
       margin: 10px 0;
+    }
+    ul {
+      margin: 10px 0;
+      padding-left: 22px;
+    }
+    li {
+      margin: 6px 0;
+    }
+    .updated {
+      color: #777;
+      font-size: 0.9rem;
+      margin-top: -6px;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin: 14px 0;
+      font-size: 0.94rem;
+    }
+    th, td {
+      border: 1px solid #e5e5e5;
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #fafafa;
+      color: #111;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.9em;
+      background: #f5f5f5;
+      padding: 1px 4px;
+      border-radius: 3px;
     }
   </style>
 </head>
 <body>
 
 <h1>Privacy Policy</h1>
+<p class="updated">Last updated: September 15, 2026</p>
 
-<p><strong>HTML to Figma Helper</strong> respects your privacy and is committed to protecting your data.</p>
+<p><strong>HTML to Figma Helper</strong> respects your privacy and is committed to protecting your data. This policy explains exactly what the extension does with your information, and why it needs each permission it requests.</p>
 
 <h2>1. Data Collection</h2>
 <p>This extension does <strong>not collect, store, or transmit any personal data</strong>.</p>
+<p>There is no account system, no analytics, no telemetry, no advertising and no tracking of any kind. The extension has no server of its own, and nothing you export is ever sent to us.</p>
 <p>All processing is performed locally within your browser. The extension only accesses webpage content when you explicitly trigger the export function.</p>
 
-<h2>2. Use of Permissions</h2>
-<p>The extension requires certain permissions to function properly:</p>
+<h2>2. Data Stored on Your Device</h2>
+<p>The extension saves two small preference values locally using <code>chrome.storage.local</code>, so that the popup reopens with the settings you last used:</p>
 <ul>
-  <li><strong>activeTab</strong>: Access the current webpage when the user initiates export</li>
-  <li><strong>scripting</strong>: Extract page structure, styles, and assets</li>
-  <li><strong>downloads</strong>: Save generated files to your device</li>
-  <li><strong>host permissions</strong>: Read webpage content for export purposes</li>
+  <li>the id of the export viewport preset you selected (for example <code>desktop-1440</code>);</li>
+  <li>the custom width you typed, if you used the custom viewport option.</li>
 </ul>
+<p>These values contain no personal data, no page content and no browsing history. They are stored only on your device, are never synced to your Google account and are never transmitted anywhere. They are deleted when you remove the extension or clear the extension's data.</p>
+<p>The extension does not store the webpages you export, the exported files, your history or your bookmarks.</p>
+
+<h2>3. Permissions We Request and Why</h2>
+<p>The extension requests the following permissions. Each one is required for the core export functionality described next to it.</p>
+<table>
+  <thead>
+    <tr>
+      <th style="width: 30%;">Permission</th>
+      <th>Why the extension needs it</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>activeTab</code></td>
+      <td>Grants access to the page you are currently viewing, and only after you click an export button in the extension. It is the mechanism by which an export is initiated by you rather than by the extension on its own.</td>
+    </tr>
+    <tr>
+      <td><code>scripting</code></td>
+      <td>Injects the exporter into the current tab so it can read the page's structure, styles and referenced assets, and produce the export file. The injection happens only in the tab you are exporting.</td>
+    </tr>
+    <tr>
+      <td><code>debugger</code></td>
+      <td>Temporarily emulates the viewport size and user agent you selected (desktop, tablet or mobile), so the export matches the target device. The debugger session is attached only while a capture is running, only to the tab being captured, and is detached as soon as the capture ends. Your page's original scroll position, viewport and video playback state are restored afterwards. No session data is read, recorded or transmitted.</td>
+    </tr>
+    <tr>
+      <td><code>alarms</code></td>
+      <td>Keeps the extension's background service worker from being terminated during a long capture. Chrome shuts an idle service worker down after roughly 30 seconds, while capturing a long or complex page can take up to about 5 minutes. A repeating tick is scheduled only while a capture is in progress and is cleared when it finishes; no alarm is ever scheduled when you are not exporting.</td>
+    </tr>
+    <tr>
+      <td><code>storage</code></td>
+      <td>Saves your last export settings locally on your device, as described in section 2.</td>
+    </tr>
+    <tr>
+      <td><code>declarativeNetRequest</code></td>
+      <td>Lets the exporter read images, fonts and stylesheets that are hosted on the page's own CDNs, so that they can be included in the export file. These requests are made from the extension context and are therefore subject to CORS, so they fail when a CDN does not send permissive CORS headers. While a capture is running, the extension adds a single session-scoped rule that sets <code>Access-Control-Allow-Origin</code> on those resource responses, and removes the rule the moment the capture finishes. Session rules are used instead of the blocking <code>webRequest</code> API because they are declarative and non-blocking: they never block, redirect or alter your ordinary browsing traffic, and no rule is active outside of a capture.</td>
+    </tr>
+    <tr>
+      <td>Host permissions<br>(<code>https://*/*</code>, <code>http://*/*</code>)</td>
+      <td>Allow the exporter to read the content and assets of the page being exported, regardless of the site you are on. Reading happens only in the tab you explicitly export.</td>
+    </tr>
+  </tbody>
+</table>
 <p>These permissions are used solely for the core functionality of the extension.</p>
 
-<h2>3. Data Storage</h2>
-<p>No user data, browsing history, or exported content is stored by the extension.</p>
-
-<h2>4. Data Sharing</h2>
-<p>No data is shared with third parties. No data is transmitted to external servers.</p>
+<h2>4. Network Requests</h2>
+<p>The extension does not send data to any server operated by the developer, and there are no analytics or error-reporting endpoints.</p>
+<p>During a capture, the extension may fetch resources that the page being exported already references (for example images, fonts, video files and stylesheets), so that they can be embedded in the export file. Those requests go only to the same third-party origins the page itself already loads from, with the same scope your browser would use when loading the page — the extension simply re-reads assets you are already viewing. The content of those requests is never stored or sent anywhere else.</p>
+<p>The serializer used for Figma export is Figma's official <code>capture.js</code>. It is bundled inside the extension at build time and is injected locally; the extension never downloads it at runtime.</p>
 
 <h2>5. User Control</h2>
-<p>All actions are initiated by the user. The extension does not run in the background without user interaction.</p>
+<p>All actions are initiated by you. The extension does no work unless you click an export button, and it never captures pages on its own.</p>
+<p>While an export is running, the extension temporarily performs the limited background and page-level operations described in sections 3 and 4 (keeping the background worker alive, emulating the selected viewport, and reading the page's own assets). All of these end and are reversed automatically when the export finishes.</p>
+<p>You can stop any export by closing the tab or the popup. You can revoke every permission at any time from <code>chrome://extensions</code>, and you can clear the locally stored settings from your browser's extension data settings.</p>
 
-<h2>6. Changes to This Policy</h2>
-<p>This Privacy Policy may be updated from time to time. Any changes will be posted on this page.</p>
+<h2>6. Data Sharing</h2>
+<p>No data is shared with, sold to, or transferred to any third party. No data is transmitted to external servers.</p>
+<p>The exported <code>.mopack</code> (or <code>.html</code>) file is written directly to your device by the page itself. It is never uploaded anywhere by the extension; what you do with that file is entirely up to you.</p>
 
-<h2>7. Contact</h2>
+<h2>7. Data Retention</h2>
+<p>The only data the extension keeps is the local preference described in section 2, and it is retained until you clear it or uninstall the extension. Because no data is sent to us, there is nothing for us to retain or delete on any server.</p>
+
+<h2>8. Changes to This Policy</h2>
+<p>This Privacy Policy may be updated from time to time. Any changes will be posted on this page, together with an updated revision date at the top.</p>
+
+<h2>9. Contact</h2>
 <p>If you have any questions, please contact: simreamtoo@gmail.com</p>
 
 </body>
